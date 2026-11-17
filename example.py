@@ -1,3 +1,11 @@
+teks = "Halo, welcome to land of dawn"
+cari = "land of dawn"
+
+if cari in teks:
+    print("Teks found!")
+else:
+    print("Teks not found.")
+
 print("world hello")
 print("67")
 def stephany(nama):
