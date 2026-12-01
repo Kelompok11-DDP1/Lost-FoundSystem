@@ -1,16 +1,24 @@
+
 import re
+
 from flask import Flask, render_template, request, redirect, url_for
+
 from config import get_barang, tambah_barang
+from list_page import bp as list_bp
+
 
 app = Flask(__name__)
+app.register_blueprint(list_bp)
 
 
 def buat_link_wa(nomor):
     digit = re.sub(r"\D", "", nomor)
+
     if digit.startswith("0"):
         digit = "62" + digit[1:]
     elif digit.startswith("8"):
         digit = "62" + digit
+
     return f"https://wa.me/{digit}"
 
 
@@ -30,7 +38,9 @@ def add_item():
             "kontak": buat_link_wa(request.form["kontak"]),
             "status": False,
         }
+
         tambah_barang(data, request.files.get("foto"))
+
         return redirect(url_for("index"))
 
     return render_template("add_item.html")
