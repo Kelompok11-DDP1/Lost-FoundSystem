@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ title }} · LNF System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/list.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="top">
+        <a href="/" aria-label="Kembali ke halaman awal">&larr;</a>
+
+        <b>{{ title }}</b>
+
+        <i>{{ items|length }} barang</i>
+    </header>
+
+
+    <!-- Mascot dan petunjuk -->
+    <section class="hero" aria-label="Petunjuk Lost and Found">
+
+        {{ hero|safe }}
+
+        <div class="bubble">
+            <p class="rot">
+                <span>GILAK KAMU!!!!</span>
+                <span>KAMU YG GILAK!!</span>
+                <span>Mana sprei gratisnya wok???</span>
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- Filter barang -->
+    <nav class="chips" aria-label="Saring barang">
+
+        <a
+            class="{{ 'on' if not tipe else '' }}"
+            href="{{ url_for('list_page.items', category=category) }}"
+        >
+            Semua
+        </a>
+
+        <a
+            class="{{ 'on' if tipe == 'hilang' else '' }}"
+            href="{{ url_for('list_page.items', category=category, tipe='hilang') }}"
+        >
+            Hilang
+        </a>
+
+        <a
+            class="{{ 'on' if tipe == 'ditemukan' else '' }}"
+            href="{{ url_for('list_page.items', category=category, tipe='ditemukan') }}"
+        >
+            Ditemukan
+        </a>
+
+    </nav>
+
+
+    <!-- Daftar barang -->
+    <main>
+
+        {% if items %}
+
+            <ul class="grid">
+
+                {% for item in items %}
+
+                    <li style="--i:{{ loop.index0 }}">
+
+                        <a class="card" href="/item/{{ item.id }}">
+
+                            <span class="hole"></span>
+
+                            <!-- Foto atau icon pixel -->
+                            <div class="photo">
+
+                                {% if item.foto_url %}
+
+                                    <img
+                                        src="{{ item.foto_url }}"
+                                        alt="{{ item.nama_barang }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <span class="icwrap">
+                                        {{ item.icon|safe }}
+                                    </span>
+
+                                {% endif %}
+
+
+                                <!-- Label jenis laporan -->
+                                <span class="kind {{ item.jenis_laporan }}">
+                                    {{ 'Ditemukan' if item.jenis_laporan == 'ditemukan' else 'Hilang' }}
+                                </span>
+
+
+                                <!-- Label status barang -->
+                                <span class="stamp {{ 'ok' if item.status else 'wait' }}">
+
+                                    {% if item.status %}
+                                        Sudah aman
+                                    {% elif item.jenis_laporan == 'ditemukan' %}
+                                        Belum diambil
+                                    {% else %}
+                                        Belum ketemu
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- Informasi barang -->
+                            <div class="info">
+
+                                <h2>{{ item.nama_barang }}</h2>
+
+                                <p class="desc">
+                                    {{ item.deskripsi or '' }}
+                                </p>
+
+                                {% if item.lokasi %}
+
+                                    <p class="loc">
+                                        {{ item.lokasi }}
+                                    </p>
+
+                                {% else %}
+
+                                    <p class="loc none">
+                                        Dicari pemiliknya
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </a>
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+
+        {% else %}
+
+            <!-- Jika tidak ada barang -->
+            <div class="empty">
+
+                <p>Belum ada barang di sini.</p>
+
+                <a href="/add">Upload barang</a>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- Desa pixel-art di bagian bawah halaman -->
+    {{ desa|safe }}
+
+
+</body>
+</html>
