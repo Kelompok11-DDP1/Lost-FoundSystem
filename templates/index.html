@@ -1,2 +1,146 @@
-<a href="{{ url_for('add_item') }}">
-</a>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LNF System - Home</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>LNF SYSTEM</h1>
+        <p>Lost & Found System</p>
+    </header>
+
+    <main class="container">
+
+        <section class="search-section">
+            <h2>Find Your Items!</h2>
+
+            <form action="{{ url_for('index') }}" method="GET" class="search-box">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search your lost items..."
+                    value="{{ keyword }}"
+                >
+                <button type="submit">⌕</button>
+            </form>
+        </section>
+
+        <section class="category-section">
+            <h2>ITEM CATEGORIES</h2>
+            <p class="subtitle">What are you looking for?</p>
+
+            <div class="category-grid">
+
+                <a href="/?search=sepatu" class="category-card">
+                    <span class="item-icon">👟</span>
+                    <span>SEPATU</span>
+                </a>
+
+                <a href="/?search=botol" class="category-card">
+                    <span class="item-icon">🧴</span>
+                    <span>BOTOL</span>
+                </a>
+
+                <a href="/?search=kartu" class="category-card">
+                    <span class="item-icon">💳</span>
+                    <span>KARTU</span>
+                </a>
+
+                <a href="/?search=electronics" class="category-card">
+                    <span class="item-icon">🎧</span>
+                    <span>ELECTRONICS</span>
+                </a>
+
+                <a href="/?search=pakaian" class="category-card">
+                    <span class="item-icon">👕</span>
+                    <span>PAKAIAN</span>
+                </a>
+
+                <a href="/?search=lainnya" class="category-card">
+                    <span class="item-icon">📦</span>
+                    <span>LAINNYA</span>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- SEARCH RESULTS -->
+        <section class="results-section">
+
+            {% if keyword %}
+                <h2>SEARCH RESULTS</h2>
+                <p>Hasil pencarian untuk "{{ keyword }}"</p>
+            {% else %}
+                <h2>ALL ITEMS</h2>
+            {% endif %}
+
+            {% if barang %}
+                <div class="barang-container">
+
+                    {% for item in barang %}
+                        <div class="barang-card">
+
+                            {% if item.foto_url %}
+                                <img
+                                    src="{{ item.foto_url }}"
+                                    alt="{{ item.nama_barang }}"
+                                >
+                            {% endif %}
+
+                            <h3>{{ item.nama_barang }}</h3>
+
+                            <p>
+                                <strong>Jenis:</strong>
+                                {{ item.jenis_laporan }}
+                            </p>
+
+                            <p>
+                                <strong>Lokasi:</strong>
+                                {{ item.lokasi }}
+                            </p>
+
+                            <p>
+                                <strong>Deskripsi:</strong>
+                                {{ item.deskripsi }}
+                            </p>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                <p>Maaf, barang yang kamu cari belum ditemukan.</p>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="/" class="nav-item active">
+            <span>⌂</span>
+            HOME
+        </a>
+
+        <a href="/add" class="nav-item">
+            <span>＋</span>
+            UPLOAD
+        </a>
+
+        <a href="{{ url_for('list_page.items') }}" class="nav-item">
+            <span>▦</span>
+            ITEMS
+        </a>
+    </nav>
+
+</body>
+</html>
