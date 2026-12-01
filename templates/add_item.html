@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload - LNF System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header><h1>LNF System</h1></header>
+
+  <form method="POST" enctype="multipart/form-data" onsubmit="kunciTombol()">
+    <label for="foto">Foto</label>
+    <input type="file" id="foto" name="foto" accept="image/*">
+
+    <label for="jenis_laporan">Kamu adalah...</label>
+    <select id="jenis_laporan" name="jenis_laporan" required>
+      <option value="" disabled selected>Pilih salah satu</option>
+      <option value="barang ditemukan">Yang Menemukan</option>
+      <option value="barang hilang">Yang Menghilangkan</option>
+    </select>
+
+    <label for="nama_barang">Nama barang</label>
+    <input type="text" id="nama_barang" name="nama_barang" required>
+
+    <label for="lokasi">Lokasi terakhir (bisa di...)</label>
+    <input type="text" id="lokasi" name="lokasi" required>
+
+    <label for="deskripsi">Deskripsi</label>
+    <textarea id="deskripsi" name="deskripsi" rows="4"></textarea>
+
+    <label for="kontak">Nomor WhatsApp</label>
+    <input type="tel" id="kontak" name="kontak" placeholder="contoh: 08123456789" required>
+
+    <button type="submit" id="btn-upload">Upload</button>
+  </form>
+
+  <script>
+    function kunciTombol() {
+      const btn = document.getElementById("btn-upload");
+      btn.disabled = true;
+      btn.textContent = "Mengupload...";
+    }
+  </script>
+</body>
+</html>
