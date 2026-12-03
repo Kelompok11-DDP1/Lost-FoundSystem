@@ -7,40 +7,98 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <header><h1>LNF System</h1></header>
 
-  <form method="POST" enctype="multipart/form-data" onsubmit="kunciTombol()">
-    <label for="foto">Foto</label>
-    <input type="file" id="foto" name="foto" accept="image/*">
+  <header class="header">
+    <h1>LNF SYSTEM</h1>
+    <p>Lost &amp; Found System</p>
+  </header>
 
-    <label for="jenis_laporan">Kamu adalah...</label>
-    <select id="jenis_laporan" name="jenis_laporan" required>
-      <option value="" disabled selected>Pilih salah satu</option>
-      <option value="barang ditemukan">Yang Menemukan</option>
-      <option value="barang hilang">Yang Menghilangkan</option>
-    </select>
+  <main class="container">
+    <h2 class="up-title">UPLOAD ITEM</h2>
+    <p class="subtitle">Isi data barang yang hilang atau kamu temukan</p>
 
-    <label for="nama_barang">Nama barang</label>
-    <input type="text" id="nama_barang" name="nama_barang" required>
+    <form class="up-form" method="POST" enctype="multipart/form-data" onsubmit="kunciTombol()">
 
-    <label for="lokasi">Lokasi terakhir (bisa di...)</label>
-    <input type="text" id="lokasi" name="lokasi" required>
+      <div class="up-card">
+        <span class="up-label">Foto</span>
+        <label for="foto" class="up-foto">
+          <span id="foto-teks">Ketuk untuk ambil foto atau pilih dari galeri</span>
+          <img id="foto-preview" alt="Pratinjau foto">
+        </label>
+        <input type="file" id="foto" name="foto" accept="image/*" hidden>
+      </div>
 
-    <label for="deskripsi">Deskripsi</label>
-    <textarea id="deskripsi" name="deskripsi" rows="4"></textarea>
+      <div class="up-card">
+        <div class="up-field">
+          <label class="up-label" for="jenis_laporan">Kamu adalah...</label>
+          <select id="jenis_laporan" name="jenis_laporan" required>
+            <option value="" disabled selected>Pilih salah satu</option>
+            <option value="barang ditemukan">Yang Menemukan</option>
+            <option value="barang hilang">Yang Menghilangkan</option>
+          </select>
+        </div>
 
-    <label for="kontak">Nomor WhatsApp</label>
-    <input type="tel" id="kontak" name="kontak" placeholder="contoh: 08123456789" required>
+        <div class="up-field">
+          <label class="up-label" for="kategori">Kategori</label>
+          <select id="kategori" name="kategori" required>
+            <option value="" disabled selected>Pilih kategori</option>
+            <option value="sepatu">Sepatu</option>
+            <option value="botol">Botol</option>
+            <option value="kartu">Kartu</option>
+            <option value="elektronik">Elektronik</option>
+            <option value="pakaian">Pakaian</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </div>
 
-    <button type="submit" id="btn-upload">Upload</button>
-  </form>
+        <div class="up-field">
+          <label class="up-label" for="nama_barang">Nama barang</label>
+          <input type="text" id="nama_barang" name="nama_barang" placeholder="Contoh: Botol minum biru" required>
+        </div>
+
+        <div class="up-field">
+          <label class="up-label" for="lokasi">Lokasi terakhir (bisa di...)</label>
+          <input type="text" id="lokasi" name="lokasi" placeholder="Contoh: Kantin lantai 1" required>
+        </div>
+      </div>
+
+      <div class="up-card">
+        <div class="up-field">
+          <label class="up-label" for="deskripsi">Deskripsi</label>
+          <textarea id="deskripsi" name="deskripsi" rows="4" placeholder="Ciri-ciri barang, warna, merek, dll"></textarea>
+        </div>
+
+        <div class="up-field">
+          <label class="up-label" for="kontak">Nomor WhatsApp</label>
+          <input type="tel" id="kontak" name="kontak" placeholder="Contoh: 08123456789" required>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-upload" class="up-btn">UPLOAD</button>
+    </form>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="{{ url_for('index') }}" class="nav-item"><span>⌂</span>HOME</a>
+    <a href="{{ url_for('add_item') }}" class="nav-item active"><span>+</span>UPLOAD</a>
+    <a href="{{ url_for('index') }}" class="nav-item"><span>▦</span>ITEMS</a>
+  </nav>
 
   <script>
     function kunciTombol() {
       const btn = document.getElementById("btn-upload");
       btn.disabled = true;
-      btn.textContent = "Mengupload...";
+      btn.textContent = "MENGUPLOAD...";
     }
+
+    document.getElementById("foto").addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+      const img = document.getElementById("foto-preview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+      document.getElementById("foto-teks").style.display = "none";
+    });
   </script>
 </body>
 </html>
