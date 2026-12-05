@@ -6,11 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LNF System - Home</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 
-<body>
+<body class="home-page">
 
     <header class="header">
         <h1>LNF SYSTEM</h1>
@@ -31,6 +34,52 @@
                 >
                 <button type="submit">⌕</button>
             </form>
+        </section>
+
+        <!-- SEARCH RESULTS -->
+        <section class="results-section">
+            {% if keyword %}
+                <h2>SEARCH RESULTS</h2>
+                <p>Hasil pencarian untuk "{{ keyword }}"</p>
+            {% else %}
+                <h2>ALL ITEMS</h2>
+            {% endif %}
+
+            {% if barang %}
+                <ul class="grid home-results">
+                    {% for item in barang %}
+                        <li style="--i:{{ loop.index0 }}">
+                            <a class="card" href="/item/{{ item.id }}">
+                                <span class="hole"></span>
+                                <div class="photo">
+                                    {% if item.foto_url %}
+                                        <img src="{{ item.foto_url }}" alt="{{ item.nama_barang }}" loading="lazy">
+                                    {% else %}
+                                        <div class="no-photo">{{ item.nama_barang }}</div>
+                                    {% endif %}
+                                    <span class="kind {{ 'hilang' if 'hilang' in (item.jenis_laporan or '') else 'ditemukan' }}">
+                                        {{ 'Hilang' if 'hilang' in (item.jenis_laporan or '') else 'Ditemukan' }}
+                                    </span>
+                                    <span class="stamp {{ 'ok' if item.status else 'wait' }}">
+                                        {{ 'Sudah aman' if item.status else ('Belum ketemu' if 'hilang' in (item.jenis_laporan or '') else 'Belum diambil') }}
+                                    </span>
+                                </div>
+                                <div class="info">
+                                    <h2>{{ item.nama_barang }}</h2>
+                                    <p class="desc">{{ item.deskripsi or '' }}</p>
+                                    {% if item.lokasi %}
+                                        <p class="loc">{{ item.lokasi }}</p>
+                                    {% else %}
+                                        <p class="loc none">Dicari pemiliknya</p>
+                                    {% endif %}
+                                </div>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty"><p>Maaf, barang yang kamu cari belum ditemukan.</p></div>
+            {% endif %}
         </section>
 
         <section class="category-section">
@@ -72,60 +121,13 @@
             </div>
         </section>
 
-        <!-- SEARCH RESULTS -->
-        <section class="results-section">
 
-            {% if keyword %}
-                <h2>SEARCH RESULTS</h2>
-                <p>Hasil pencarian untuk "{{ keyword }}"</p>
-            {% else %}
-                <h2>ALL ITEMS</h2>
-            {% endif %}
-
-            {% if barang %}
-                <div class="barang-container">
-
-                    {% for item in barang %}
-                        <div class="barang-card">
-
-                            {% if item.foto_url %}
-                                <img
-                                    src="{{ item.foto_url }}"
-                                    alt="{{ item.nama_barang }}"
-                                >
-                            {% endif %}
-
-                            <h3>{{ item.nama_barang }}</h3>
-
-                            <p>
-                                <strong>Jenis:</strong>
-                                {{ item.jenis_laporan }}
-                            </p>
-
-                            <p>
-                                <strong>Lokasi:</strong>
-                                {{ item.lokasi }}
-                            </p>
-
-                            <p>
-                                <strong>Deskripsi:</strong>
-                                {{ item.deskripsi }}
-                            </p>
-
-                        </div>
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-                <p>Maaf, barang yang kamu cari belum ditemukan.</p>
-            {% endif %}
-
-        </section>
 
     </main>
 
-    <nav class="bottom-nav">
+    {{ desa|safe }}
+
+    <nav class="bottom-nav page-nav">
         <a href="/" class="nav-item active">
             <span>⌂</span>
             HOME

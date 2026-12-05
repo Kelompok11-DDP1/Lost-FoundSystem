@@ -4,9 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Upload - LNF System</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
-<body>
+<body class="upload-page">
 
   <header class="header">
     <h1>LNF SYSTEM</h1>
@@ -78,10 +82,12 @@
     </form>
   </main>
 
+  {{ desa|safe }}
+
   <nav class="bottom-nav">
     <a href="{{ url_for('index') }}" class="nav-item"><span>⌂</span>HOME</a>
     <a href="{{ url_for('add_item') }}" class="nav-item active"><span>+</span>UPLOAD</a>
-    <a href="{{ url_for('index') }}" class="nav-item"><span>▦</span>ITEMS</a>
+    <a href="{{ url_for('list_page.items') }}" class="nav-item"><span>▦</span>ITEMS</a>
   </nav>
 
   <script>
