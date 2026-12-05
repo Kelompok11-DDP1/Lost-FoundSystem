@@ -39,7 +39,7 @@
                                         <div class="no-photo">{{ item.nama_barang }}</div>
                                     {% endif %}
                                     <span class="kind {{ 'hilang' if 'hilang' in (item.jenis_laporan or '') else 'ditemukan' }}">
-                                        {{ 'Hilang' if 'hilang' in (item.jenis_laporan or '') else 'Ditemukan' }}
+                                        {{ 'barang aku hilang :(' if 'hilang' in (item.jenis_laporan or '') else 'aku nemu barang ini!' }}
                                     </span>
                                     <span class="stamp {{ 'ok' if item.status else 'wait' }}">
                                         {{ 'Sudah aman' if item.status else ('Belum ketemu' if 'hilang' in (item.jenis_laporan or '') else 'Belum diambil') }}
