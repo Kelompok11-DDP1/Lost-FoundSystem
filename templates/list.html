@@ -27,10 +27,14 @@
     </header>
 
 
-    <!-- Mascot dan petunjuk -->
+    <!-- Maskot dan petunjuk -->
     <section class="hero" aria-label="Petunjuk Lost and Found">
 
-        {{ hero|safe }}
+        <!-- Detektif: coba arahkan kursor, tekan, atau tahan -->
+        <button class="mascot" id="mascot" type="button" data-mood="idle"
+                aria-label="Detektif LNF, coba colek dia">
+            {{ hero|safe }}
+        </button>
 
         <div class="bubble">
             <p class="rot">
@@ -38,6 +42,9 @@
                 <span>KAMU YG GILAK!!</span>
                 <span>Mana sprei gratisnya wok???</span>
             </p>
+
+            <!-- Teks reaksi (diisi JavaScript saat detektif dicolek) -->
+            <p class="say" id="say" aria-live="polite"></p>
         </div>
 
     </section>
@@ -85,38 +92,31 @@
 
                             <span class="hole"></span>
 
-                            <!-- Foto barang dari Supabase -->
                             <div class="photo">
 
-                                {% if item.foto_url %}
+                                <!-- Ikon pixel: placeholder, tampil kalau foto belum ada / gagal dimuat -->
+                                <span class="no-photo">Foto belum tersedia</span>
 
+                                {% if item.foto_url %}
                                     <img
                                         src="{{ item.foto_url }}"
                                         alt="{{ item.nama_barang }}"
                                         loading="lazy"
+                                        onerror="this.remove()"
                                     >
-
-                                {% else %}
-
-                                    <div class="no-photo">
-                                        Foto belum tersedia
-                                    </div>
-
                                 {% endif %}
 
-
                                 <!-- Label jenis laporan -->
-                                <span class="kind {{ item.jenis_laporan }}">
-                                    {{ 'Ditemukan' if item.jenis_laporan == 'ditemukan' else 'Hilang' }}
+                                <span class="kind {{ item.jenis }}">
+                                    {{ 'Ditemukan' if item.jenis == 'ditemukan' else 'Hilang' }}
                                 </span>
-
 
                                 <!-- Label status barang -->
                                 <span class="stamp {{ 'ok' if item.status else 'wait' }}">
 
                                     {% if item.status %}
                                         Sudah aman
-                                    {% elif item.jenis_laporan == 'ditemukan' %}
+                                    {% elif item.jenis == 'ditemukan' %}
                                         Belum diambil
                                     {% else %}
                                         Belum ketemu
@@ -177,9 +177,167 @@
     </main>
 
 
-    <!-- Desa pixel-art di bagian bawah halaman -->
+    <!-- Langit bergerak + desa pixel-art di bagian bawah halaman -->
     {{ desa|safe }}
 
+
+    <script>
+    (function () {
+
+        /* ---------- 1. Detektif bereaksi ---------- */
+        var mascot = document.getElementById('mascot');
+        var bubble = document.querySelector('.bubble');
+        var say = document.getElementById('say');
+
+        if (mascot && bubble && say) {
+
+            var LINES = {
+                notice: ['EH? ADA YANG NGELIATIN...', 'HMM? KAMU NYARI BARANG?', 'O_O ... SIAPA NIH?'],
+                poke:   ['AW! JANGAN DICOLEK!', 'KACA PEMBESARKU!!', 'AKU LAGI KERJA NIH!', 'TENANG, BARANGMU MASIH DICARI!', 'HEH! >_<'],
+                held:   ['LEPASIN!! GELI!!', 'WOY WOY WOY!!', 'AAAH DIPEGANG!!'],
+                dizzy:  ['x_x PUSING...', 'BINTANG... BERPUTAR...', 'UDAH CUKUP... AKU TEPAR...']
+            };
+
+            var moodTimer, sayTimer, pokeReset;
+            var pokes = 0;
+            var pressed = false;
+
+            function pick(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
+            function speak(text, ms) {
+                say.textContent = text;
+                bubble.classList.add('talk');
+                clearTimeout(sayTimer);
+                sayTimer = setTimeout(function () {
+                    bubble.classList.remove('talk');
+                }, ms);
+            }
+
+            function mood(name, ms) {
+                mascot.dataset.mood = 'idle';
+                void mascot.offsetWidth;            // restart animasi
+                mascot.dataset.mood = name;
+                clearTimeout(moodTimer);
+                if (ms) {
+                    moodTimer = setTimeout(function () {
+                        mascot.dataset.mood = 'idle';
+                    }, ms);
+                }
+            }
+
+            function poke() {
+                pokes++;
+                clearTimeout(pokeReset);
+                pokeReset = setTimeout(function () { pokes = 0; }, 2500);
+
+                if (pokes >= 5) {
+                    pokes = 0;
+                    mood('dizzy', 1800);
+                    speak(pick(LINES.dizzy), 1800);
+                } else {
+                    mood('poke', 600);
+                    speak(pick(LINES.poke), 1500);
+                }
+            }
+
+            // kursor mendekat (desktop)
+            mascot.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'mouse' && !pressed) {
+                    mood('notice', 1100);
+                    speak(pick(LINES.notice), 1400);
+                }
+            });
+
+            // ditekan / ditahan (desktop dan HP)
+            mascot.addEventListener('pointerdown', function () {
+                pressed = true;
+                mood('held');
+                speak(pick(LINES.held), 4000);
+            });
+
+            // dilepas -> kaget loncat
+            ['pointerup', 'pointerleave'].forEach(function (t) {
+                mascot.addEventListener(t, function () {
+                    if (pressed) {
+                        pressed = false;
+                        poke();
+                    }
+                });
+            });
+
+            mascot.addEventListener('pointercancel', function () {
+                pressed = false;
+                mood('idle');
+            });
+
+            // keyboard (Enter / Spasi)
+            mascot.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    poke();
+                }
+            });
+
+            // cegah menu "tahan lama" di HP
+            mascot.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+            });
+        }
+
+
+        /* ---------- 2. Kartu barang nge-pop ---------- */
+        // Desktop: saat kursor diarahkan. HP: saat disentuh agak lama.
+        document.querySelectorAll('.card').forEach(function (card) {
+            var timer;
+            var longPress = false;
+
+            card.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'mouse') card.classList.add('pop');
+            });
+
+            card.addEventListener('pointerleave', function (e) {
+                if (e.pointerType === 'mouse') card.classList.remove('pop');
+            });
+
+            card.addEventListener('pointerdown', function (e) {
+                if (e.pointerType === 'mouse') return;
+
+                longPress = false;
+                timer = setTimeout(function () {
+                    longPress = true;
+                    card.classList.add('pop');
+                    if (navigator.vibrate) navigator.vibrate(15);
+                }, 320);
+            });
+
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+                card.addEventListener(t, function (e) {
+                    if (e.pointerType === 'mouse') return;
+
+                    clearTimeout(timer);
+                    card.classList.remove('pop');
+
+                    if (t === 'pointercancel') longPress = false;
+                });
+            });
+
+            // tahan lama = cuma "mengintip", jangan langsung pindah halaman
+            card.addEventListener('click', function (e) {
+                if (longPress) {
+                    e.preventDefault();
+                    longPress = false;
+                }
+            });
+
+            card.addEventListener('contextmenu', function (e) {
+                if (longPress || e.pointerType === 'touch') e.preventDefault();
+            });
+        });
+
+    })();
+    </script>
 
 </body>
 </html>

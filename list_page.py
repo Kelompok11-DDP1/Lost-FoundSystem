@@ -9,7 +9,7 @@ Halaman daftar barang Lost & Found.
 from flask import Blueprint, render_template, request, abort
 
 from config import get_barang
-from pixel import HERO, DESA
+from pixel import HERO, DESA, icon
 
 bp = Blueprint("list_page", __name__)
 
@@ -47,10 +47,28 @@ def tebak_kategori(item):
     return "lainnya"
 
 
-def get_items(kategori=None, tipe=None):
-    """Mengambil barang dari Supabase dan melakukan filter."""
+def normalisasi_jenis(item):
+    """
+    Form upload menyimpan 'barang hilang' / 'barang ditemukan'.
+    Di halaman ini kita cuma butuh 'hilang' atau 'ditemukan'.
+    """
 
-    data = get_barang() or []
+    jenis = (item.get("jenis_laporan") or "").lower()
+
+    return "ditemukan" if "ditemukan" in jenis else "hilang"
+
+
+def get_items(kategori=None, tipe=None):
+    """Mengambil barang dari Supabase, menambah info tampilan, lalu filter."""
+
+    data = [
+        dict(
+            item,
+            jenis=normalisasi_jenis(item),
+            ikon=icon(tebak_kategori(item)),
+        )
+        for item in (get_barang() or [])
+    ]
 
     if kategori:
         data = [
@@ -61,7 +79,7 @@ def get_items(kategori=None, tipe=None):
     if tipe:
         data = [
             item for item in data
-            if item.get("jenis_laporan") == tipe
+            if item["jenis"] == tipe
         ]
 
     # Barang terbaru muncul lebih dahulu
