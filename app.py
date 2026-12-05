@@ -4,6 +4,7 @@ import re
 from flask import Flask, render_template, request, redirect, url_for
 from list_page import bp as list_bp
 from config import get_barang, tambah_barang, cari_barang, filter_by_kategori
+from pixel import DESA
 
 app = Flask(__name__)
 app.register_blueprint(list_bp)
@@ -26,6 +27,7 @@ def add_item():
         data = {
             "jenis_laporan": request.form["jenis_laporan"],
             "nama_barang": request.form["nama_barang"],
+            "kategori": request.form["kategori"],
             "lokasi": request.form["lokasi"],
             "deskripsi": request.form["deskripsi"],
             "kontak": buat_link_wa(request.form["kontak"]),
@@ -36,7 +38,7 @@ def add_item():
 
         return redirect(url_for("index"))
 
-    return render_template("add_item.html")
+    return render_template("add_item.html", desa=DESA)
 
 @app.route("/")
 def index():
@@ -50,12 +52,10 @@ def index():
     return render_template(
         "index.html",
         barang=barang,
-        keyword=keyword
+        keyword=keyword,
+        desa=DESA
     )
 
-@app.route("/")
-def filter():
-    keyword = request.args.get("search", "").strip()
 
 
 if __name__ == "__main__":
