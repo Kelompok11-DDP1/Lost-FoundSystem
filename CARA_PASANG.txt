@@ -1,0 +1,18 @@
+PATCH IKON KATEGORI HOME SAJA
+
+Yang diganti:
+1. templates/index.html
+   - Hanya 6 emoji pada section .category-section diganti menjadi tag <img>.
+   - Link href, nama kategori, struktur kartu, section lain, dan navigasi HOME/UPLOAD/ITEMS tetap sama.
+
+Yang ditambahkan:
+2. static/images/categories/ (6 file PNG pixel art)
+3. category_icons.css (potongan CSS kecil)
+
+Cara pasang:
+- Replace templates/index.html dengan file di patch ini.
+- Salin folder static/images/categories/ ke folder static/images/ project (gabungkan folder; jangan hapus file lain).
+- Buka category_icons.css, salin isinya, lalu TEMPELKAN di bagian paling bawah static/css/pages.css.
+  Jangan replace seluruh pages.css dengan category_icons.css.
+
+Tidak ada perubahan pada Python/backend, database, route, href pencarian, CSS kartu/layout, bottom navigation, atau halaman lain.
