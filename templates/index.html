@@ -13,29 +13,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
 </head>
 
-<body class="home-page">
 
-    <header class="header">
-        <h1>LNF SYSTEM</h1>
-        <p>Lost & Found System</p>
-    </header>
-
-    <main class="container">
-
-        <section class="search-section">
-            <h2>Find Your Items!</h2>
-
-            <form action="{{ url_for('index') }}" method="GET" class="search-box">
-                <input
-                    type="text"
-                    name="search"
-                    placeholder="Search your lost items..."
-                    value="{{ keyword }}"
-                >
-                <button type="submit">⌕</button>
-            </form>
-        </section>
-
+{% macro render_results() %}
         <!-- SEARCH RESULTS -->
         <section class="results-section">
             {% if keyword %}
@@ -81,7 +60,9 @@
                 <div class="empty"><p>Maaf, barang yang kamu cari belum ditemukan.</p></div>
             {% endif %}
         </section>
+{% endmacro %}
 
+{% macro render_categories() %}
         <section class="category-section">
             <h2>ITEM CATEGORIES</h2>
             <p class="subtitle">What are you looking for?</p>
@@ -120,7 +101,38 @@
 
             </div>
         </section>
+{% endmacro %}
 
+<body class="home-page">
+
+    <header class="header">
+        <h1>LNF SYSTEM</h1>
+        <p>Lost & Found System</p>
+    </header>
+
+    <main class="container">
+
+        <section class="search-section">
+            <h2>Find Your Items!</h2>
+
+            <form action="{{ url_for('index') }}" method="GET" class="search-box">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search your lost items..."
+                    value="{{ keyword }}"
+                >
+                <button type="submit">⌕</button>
+            </form>
+        </section>
+
+        {% if keyword %}
+            {{ render_results() }}
+            {{ render_categories() }}
+        {% else %}
+            {{ render_categories() }}
+            {{ render_results() }}
+        {% endif %}
 
 
     </main>
