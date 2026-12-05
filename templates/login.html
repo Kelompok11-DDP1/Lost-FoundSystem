@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ 'Masuk' if mode == 'login' else 'Daftar' }} · LNF System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body data-logged-in="0">
+
+    <header class="top">
+        <a href="/" aria-label="Kembali ke halaman awal">&larr;</a>
+
+        <b>{{ 'Masuk' if mode == 'login' else 'Daftar' }}</b>
+    </header>
+
+
+    <main class="auth-wrap">
+
+        <section class="auth-card">
+
+            <div class="auth-head">
+                <span class="auth-avatar">{{ avatar|safe }}</span>
+
+                <div>
+                    <h1>{{ 'Masuk dulu' if mode == 'login' else 'Buat akun' }}</h1>
+                    <p>
+                        {% if mode == 'login' %}
+                            Biar bisa upload dan lihat detail barang.
+                        {% else %}
+                            Cukup username dan password, tanpa email.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% with pesan = get_flashed_messages(with_categories=true) %}
+                {% for kategori, isi in pesan %}
+                    <div class="notice {{ kategori }}" role="alert">{{ isi }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="post" autocomplete="on">
+
+                <input type="hidden" name="next" value="{{ tujuan }}">
+
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       required minlength="3" maxlength="20"
+                       autocomplete="username" autocapitalize="none" spellcheck="false">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       required minlength="{{ 1 if mode == 'login' else 6 }}"
+                       autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}">
+
+                {% if mode == 'daftar' %}
+                    <label for="ulang">Ulangi password</label>
+                    <input type="password" id="ulang" name="ulang"
+                           required minlength="6" autocomplete="new-password">
+                {% endif %}
+
+                <button class="btn btn-block" type="submit">
+                    {{ 'Masuk' if mode == 'login' else 'Daftar' }}
+                </button>
+
+            </form>
+
+            <p class="auth-alt">
+                {% if mode == 'login' %}
+                    Belum punya akun?
+                    <a href="{{ url_for('auth.daftar', next=tujuan) }}">Daftar di sini</a>
+                {% else %}
+                    Sudah punya akun?
+                    <a href="{{ url_for('auth.login', next=tujuan) }}">Masuk di sini</a>
+                {% endif %}
+            </p>
+
+        </section>
+
+    </main>
+
+
+    {{ desa|safe }}
+
+</body>
+</html>

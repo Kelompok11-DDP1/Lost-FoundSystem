@@ -1,0 +1,26 @@
+{# Tombol detektif di pojok kanan atas.
+   Belum login -> ke halaman login. Sudah login -> buka menu kecil (keluar). #}
+{% if user %}
+    <div class="akun">
+        <button class="login-btn" type="button" id="akun-btn"
+                aria-haspopup="true" aria-expanded="false"
+                aria-label="Menu akun {{ user.username }}">
+            {{ avatar|safe }}
+            <span class="dot"></span>
+        </button>
+
+        <div class="akun-menu" id="akun-menu" hidden>
+            <p>Halo, <b>{{ user.username }}</b></p>
+
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <button class="btn btn-ghost btn-small" type="submit">Keluar</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <a class="login-btn"
+       href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}"
+       aria-label="Masuk atau daftar" title="Masuk">
+        {{ avatar|safe }}
+    </a>
+{% endif %}

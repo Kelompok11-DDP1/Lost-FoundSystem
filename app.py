@@ -1,14 +1,42 @@
-
+import os
 import re
+from datetime import timedelta
 
-from flask import Flask, render_template, request, redirect, url_for, abort
-from list_page import bp as list_bp
-from config import get_barang, get_barang_by_id, tambah_barang, cari_barang, filter_by_kategori
-from config import get_barang, tambah_barang, cari_barang, filter_by_kategori
-from pixel import DESA
+from dotenv import load_dotenv
+from flask import (
+    Flask, render_template, request, redirect, url_for, abort, flash, session
+)
+
+load_dotenv()
+
+from auth import bp as auth_bp, login_required, user_sekarang
+from config import get_barang, tambah_barang, cari_barang
+from db import ambil_barang, ubah_status
+from list_page import bp as list_bp, normalisasi_jenis
+from pixel import AVATAR, DESA
 
 app = Flask(__name__)
+
+#untuk menandatangani cookie login.
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY belum diisi di file .env")
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+)
+
 app.register_blueprint(list_bp)
+app.register_blueprint(auth_bp)
+
+
+@app.context_processor
+def data_semua_halaman():
+    """Variabel yang otomatis tersedia di semua template."""
+    return {"user": user_sekarang(), "avatar": AVATAR, "desa": DESA}
 
 
 def buat_link_wa(nomor):
@@ -23,6 +51,7 @@ def buat_link_wa(nomor):
 
 
 @app.route("/add", methods=["GET", "POST"])
+@login_required
 def add_item():
     if request.method == "POST":
         data = {
@@ -33,13 +62,14 @@ def add_item():
             "deskripsi": request.form["deskripsi"],
             "kontak": buat_link_wa(request.form["kontak"]),
             "status": False,
+            "user_id": session["user_id"],
         }
 
         tambah_barang(data, request.files.get("foto"))
 
         return redirect(url_for("index"))
 
-    return render_template("add_item.html", desa=DESA)
+    return render_template("add_item.html")
 
 @app.route("/")
 def index():
@@ -54,22 +84,46 @@ def index():
         "index.html",
         barang=barang,
         keyword=keyword,
-        desa=DESA
     )
 
-
-
-
 @app.route("/item/<item_id>")
+@login_required
 def detail_item(item_id):
-    item = get_barang_by_id(item_id)
+    """Halaman lengkap satu barang. Wajib login."""
+    item = ambil_barang(item_id)
 
-    if item is None:
+    if not item:
         abort(404)
 
-    return render_template("detail.html", item=item, desa=DESA)
+    user = user_sekarang()
 
+    return render_template(
+        "detail.html",
+        item=dict(item, jenis=normalisasi_jenis(item)),
+        pemilik=item.get("user_id") == user["id"],
+    )
 
+@app.route("/item/<item_id>/status", methods=["POST"])
+@login_required
+def ganti_status(item_id):
+    """Tandai barang sudah kembali ke pemiliknya. Hanya yang upload."""
+    item = ambil_barang(item_id)
+
+    if not item:
+        abort(404)
+
+    if item.get("user_id") != session["user_id"]:
+        abort(403)
+
+    kembali = request.form.get("status") == "1"
+    ubah_status(item_id, kembali)
+
+    if kembali:
+        flash("Mantap! Barang ditandai sudah kembali ke pemiliknya.", "ok")
+    else:
+        flash("Status dikembalikan: barang belum kembali.", "info")
+
+    return redirect(url_for("detail_item", item_id=item_id))
 
 if __name__ == "__main__":
-    app.run(debug=False, port=5001)
+    app.run(debug=True, port=5001)
