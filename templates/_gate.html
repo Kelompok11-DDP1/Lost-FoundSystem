@@ -1,0 +1,110 @@
+{# Kotak notifikasi "login dulu ya" (muncul di halaman yang sama, bukan halaman baru).
+   Dipicu oleh elemen apa pun yang punya atribut data-need-login saat belum login. #}
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title"
+     data-login="{{ url_for('auth.login') }}" data-daftar="{{ url_for('auth.daftar') }}">
+
+    <div class="gate-box">
+
+        <div class="gate-top">
+            <span class="gate-det">{{ avatar|safe }}</span>
+            <span class="gate-say" aria-hidden="true">!</span>
+
+            <!-- gembok pixel -->
+            <span class="gate-lock">
+                <svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true">
+                    <rect x="2" y="0" width="6" height="1" fill="#3a2410"/>
+                    <rect x="2" y="1" width="1" height="4" fill="#3a2410"/>
+                    <rect x="7" y="1" width="1" height="4" fill="#3a2410"/>
+                    <rect x="3" y="1" width="1" height="4" fill="#cfd6e4"/>
+                    <rect x="1" y="5" width="8" height="7" fill="#3a2410"/>
+                    <rect x="2" y="6" width="6" height="5" fill="#f2b632"/>
+                    <rect x="2" y="6" width="6" height="1" fill="#ffe08a"/>
+                    <rect x="4" y="7" width="2" height="2" fill="#3a2410"/>
+                    <rect x="4" y="9" width="2" height="1" fill="#3a2410"/>
+                </svg>
+            </span>
+        </div>
+
+        <h2 id="gate-title">Eits, login dulu ya!</h2>
+
+        <p>
+            Biar kontak pemilik barang nggak diintip sembarang orang,
+            kamu perlu masuk dulu.
+        </p>
+
+        <div class="gate-actions">
+            <a class="btn" id="gate-login" href="{{ url_for('auth.login') }}">Login</a>
+            <button class="btn btn-ghost" type="button" id="gate-close">Nanti</button>
+        </div>
+
+        <p class="gate-note">
+            Belum punya akun?
+            <a id="gate-daftar" href="{{ url_for('auth.daftar') }}">Daftar gratis</a>
+        </p>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    var masuk = document.body.dataset.loggedIn === '1';
+    var gate = document.getElementById('gate');
+    var tombolLogin = document.getElementById('gate-login');
+    var linkDaftar = document.getElementById('gate-daftar');
+    var tombolTutup = document.getElementById('gate-close');
+    var fokusAwal = null;
+
+    function bukaGate(tujuan) {
+        var next = '?next=' + encodeURIComponent(tujuan || '/');
+
+        tombolLogin.href = gate.dataset.login + next;
+        linkDaftar.href = gate.dataset.daftar + next;
+
+        fokusAwal = document.activeElement;
+        gate.hidden = false;
+        tombolLogin.focus();
+    }
+
+    function tutupGate() {
+        gate.hidden = true;
+        if (fokusAwal) fokusAwal.focus();
+    }
+
+    // Belum login + klik elemen bertanda data-need-login -> tampilkan kotak
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-need-login]');
+
+        if (!el || masuk) return;
+
+        e.preventDefault();
+        bukaGate(el.getAttribute('href'));
+    });
+
+    tombolTutup.addEventListener('click', tutupGate);
+
+    gate.addEventListener('click', function (e) {
+        if (e.target === gate) tutupGate();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !gate.hidden) tutupGate();
+    });
+
+    // Menu kecil di tombol detektif (kalau sudah login)
+    var tombolAkun = document.getElementById('akun-btn');
+    var menuAkun = document.getElementById('akun-menu');
+
+    if (tombolAkun && menuAkun) {
+        tombolAkun.addEventListener('click', function (e) {
+            e.stopPropagation();
+            menuAkun.hidden = !menuAkun.hidden;
+            tombolAkun.setAttribute('aria-expanded', menuAkun.hidden ? 'false' : 'true');
+        });
+
+        document.addEventListener('click', function () {
+            menuAkun.hidden = true;
+            tombolAkun.setAttribute('aria-expanded', 'false');
+        });
+    }
+})();
+</script>

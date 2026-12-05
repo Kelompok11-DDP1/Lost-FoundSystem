@@ -12,10 +12,11 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
 
-<body>
+<body data-logged-in="{{ '1' if user else '0' }}">
 
     <!-- Header -->
     <header class="top">
@@ -24,6 +25,7 @@
         <b>{{ title }}</b>
 
         <i>{{ items|length }} barang</i>
+        {% include "_login_icon.html" %}
     </header>
 
 
@@ -88,14 +90,14 @@
 
                     <li style="--i:{{ loop.index0 }}">
 
-                        <a class="card" href="/item/{{ item.id }}">
+                        <a class="card" href="/item/{{ item.id }}" data-need-login>
 
                             <span class="hole"></span>
 
                             <div class="photo">
 
                                 <!-- Ikon pixel: placeholder, tampil kalau foto belum ada / gagal dimuat -->
-                                <span class="no-photo">Foto belum tersedia</span>
+                                <span class="icwrap">{{ item.ikon|safe }}</span>
 
                                 {% if item.foto_url %}
                                     <img
@@ -115,7 +117,7 @@
                                 <span class="stamp {{ 'ok' if item.status else 'wait' }}">
 
                                     {% if item.status %}
-                                        Sudah aman
+                                        {{ 'Sudah diambil' if item.jenis == 'ditemukan' else 'Sudah ketemu' }}
                                     {% elif item.jenis == 'ditemukan' %}
                                         Belum diambil
                                     {% else %}
@@ -338,6 +340,7 @@
 
     })();
     </script>
+    {% include "_gate.html" %}
 
 </body>
 </html>

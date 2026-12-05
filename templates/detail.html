@@ -9,14 +9,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/detail.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
-<body class="detail-page">
+<body class="detail-page" data-logged-in="{{ '1' if user else '0' }}">
     <header class="top">
         <a href="{{ url_for('list_page.items') }}" aria-label="Kembali ke daftar barang">&larr;</a>
         <b>Detail Barang</b>
+
+        {% include "_login_icon.html" %}
     </header>
 
     <main class="detail-main">
+        {% with pesan = get_flashed_messages(with_categories=true) %}
+            {% for kategori, isi in pesan %}
+                <div class="notice {{ kategori }}" role="status">{{ isi }}</div>
+            {% endfor %}
+        {% endwith %}
         <article class="detail-card">
             <div class="detail-photo">
                 {% if item.foto_url %}
@@ -62,17 +70,59 @@
                 </section>
                 {% endif %}
 
-                {% if item.kontak %}
+                {% if item.kontak and item.kontak.startswith('https://wa.me/') %}
                 <a class="detail-contact" href="{{ item.kontak }}" target="_blank" rel="noopener noreferrer">
                     Hubungi via WhatsApp
                 </a>
                 {% endif %}
             </div>
         </article>
+        {% if pemilik %}
 
+            <section class="owner {{ 'done' if item.status else '' }}">
+
+                <h2>Barang ini laporanmu</h2>
+
+                {% if item.status %}
+
+                    <p class="owner-ok">✓ Sudah kembali ke pemiliknya</p>
+
+                    <form method="post" action="{{ url_for('ganti_status', item_id=item.id) }}">
+                        <input type="hidden" name="status" value="0">
+                        <button class="btn btn-ghost btn-small" type="submit">
+                            Batalkan, belum kembali
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <p>
+                        {% if item.jenis == 'ditemukan' %}
+                            Sudah diambil oleh pemiliknya? Tandai di sini biar orang lain tahu.
+                        {% else %}
+                            Barangmu sudah ketemu? Tandai di sini biar orang lain nggak ikut mencari.
+                        {% endif %}
+                    </p>
+
+                    <form method="post" action="{{ url_for('ganti_status', item_id=item.id) }}"
+                          onsubmit="return confirm('Tandai barang ini sudah kembali ke pemiliknya?');">
+                        <input type="hidden" name="status" value="1">
+                        <button class="btn btn-green btn-block" type="submit">
+                            Sudah kembali ke pemiliknya
+                        </button>
+                    </form>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
         <a class="detail-back" href="{{ url_for('list_page.items') }}">Kembali ke Items</a>
     </main>
 
     {{ desa|safe }}
+
+    {% include "_gate.html" %}
+    
 </body>
 </html>

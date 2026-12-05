@@ -635,3 +635,14 @@ def desa():
 
 HERO = detektif(False, "det")
 DESA = desa()
+# =====================================================================
+# AVATAR (tombol login di pojok kanan atas) - kepala detektif saja
+# =====================================================================
+
+def avatar():
+    """Wajah detektif kecil (topi + muka) untuk tombol login dan kotak notifikasi."""
+    isi = _gambar(BADAN[:13], DET) + _kotak(6, 8, 1, 2, INK) + _kotak(9, 8, 1, 2, INK)
+    return _svg(isi, 16, 13, "avatar")
+
+
+AVATAR = avatar()

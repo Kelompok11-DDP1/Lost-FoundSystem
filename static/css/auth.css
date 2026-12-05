@@ -1,0 +1,603 @@
+/* =========================================
+   LOGIN, NOTIFIKASI "LOGIN DULU", DAN DETAIL BARANG
+   (dipakai bersama list.css atau style.css)
+   ========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap");
+
+:root {
+    --a-navy: #232a4a;
+    --a-cream: #fff6e3;
+    --a-paper: #fffaf0;
+    --a-orange: #ff8a1f;
+    --a-yellow: #ffc93c;
+    --a-green: #267b43;
+    --a-muted: #5d6485;
+}
+
+
+/* 1. TOMBOL PIXEL */
+
+.btn {
+    display: inline-block;
+
+    padding: 11px 16px;
+
+    background: var(--a-orange);
+    color: var(--a-navy);
+
+    border: 3px solid var(--a-navy);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--a-navy);
+
+    font: 0.8rem "Silkscreen", monospace;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.1s steps(2),
+        box-shadow 0.1s steps(2);
+}
+
+.btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--a-navy);
+}
+
+.btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+
+.btn:focus-visible {
+    outline: 3px dashed var(--a-orange);
+    outline-offset: 3px;
+}
+
+.btn-ghost { background: var(--a-paper); }
+.btn-green { background: #7fd99a; }
+.btn-wa    { background: #7fe0a0; }
+.btn-block { display: block; width: 100%; }
+.btn-small { padding: 8px 12px; font-size: 0.7rem; }
+
+
+/* 2. TOMBOL DETEKTIF DI POJOK KANAN ATAS */
+
+.login-btn,
+.top a.login-btn {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+    flex: none;
+    padding: 0;
+
+    background: var(--a-cream);
+    border: 3px solid var(--a-yellow);
+    border-radius: 0;
+
+    cursor: pointer;
+    text-decoration: none;
+
+    transition:
+        background 0.1s steps(2),
+        transform 0.1s steps(2);
+}
+
+.login-btn svg {
+    display: block;
+    width: 26px;
+    height: auto;
+}
+
+.login-btn:hover,
+.top a.login-btn:hover {
+    background: var(--a-orange);
+    transform: translate(-1px, -1px);
+}
+
+.login-btn:focus-visible {
+    outline: 3px dashed var(--a-orange);
+    outline-offset: 3px;
+}
+
+/* titik hijau = sedang login */
+.login-btn .dot {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+
+    width: 12px;
+    height: 12px;
+
+    background: #3ddc84;
+    border: 3px solid var(--a-navy);
+}
+
+.akun {
+    position: relative;
+    flex: none;
+}
+
+.akun-menu {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    top: calc(100% + 10px);
+
+    min-width: 170px;
+    padding: 12px;
+
+    background: var(--a-paper);
+    color: var(--a-navy);
+
+    border: 3px solid var(--a-navy);
+    box-shadow: 4px 4px 0 var(--a-navy);
+
+    font-family: "Pixelify Sans", "Courier New", monospace;
+    font-size: 0.9rem;
+}
+
+.akun-menu[hidden] { display: none; }
+
+.akun-menu p {
+    margin: 0 0 10px;
+}
+
+/* di halaman utama (style.css) header-nya di tengah, jadi tombol dipasang melayang */
+.header {
+    position: relative;
+}
+
+.header .login-btn,
+.header .akun {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+}
+
+.header .login-btn { border-color: #e8b85c; }
+
+
+/* 3. KOTAK NOTIFIKASI "LOGIN DULU" */
+
+.gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: grid;
+    place-items: center;
+
+    padding: 20px;
+
+    /* latar bergaya dithering (kotak-kotak) */
+    background: repeating-conic-gradient(
+        rgba(35, 42, 74, 0.72) 0 25%,
+        rgba(35, 42, 74, 0.58) 0 50%
+    ) 0 0 / 6px 6px;
+}
+
+.gate[hidden] { display: none; }
+
+.gate-box {
+    position: relative;
+
+    width: min(380px, 100%);
+    padding: 22px 20px 18px;
+
+    text-align: center;
+
+    background: var(--a-paper);
+    color: var(--a-navy);
+
+    border: 4px solid var(--a-navy);
+    box-shadow:
+        6px 6px 0 var(--a-orange),
+        10px 10px 0 var(--a-navy);
+
+    font-family: "Pixelify Sans", "Courier New", monospace;
+
+    animation: gatePop 0.4s steps(1) both;
+}
+
+/* pita belang oranye-kuning di atas kotak */
+.gate-box::before {
+    content: "";
+
+    display: block;
+    height: 12px;
+    margin: -22px -20px 16px;
+
+    background: repeating-linear-gradient(
+        90deg,
+        var(--a-orange) 0 12px,
+        var(--a-yellow) 12px 24px
+    );
+    border-bottom: 4px solid var(--a-navy);
+}
+
+/* pixel berkedip di pojok kotak */
+.gate-box::after {
+    content: "";
+
+    position: absolute;
+    top: -18px;
+    right: -14px;
+
+    width: 6px;
+    height: 6px;
+
+    background: var(--a-yellow);
+    box-shadow:
+        -22px -4px 0 var(--a-orange),
+        8px 14px 0 var(--a-orange);
+
+    animation: gateSpark 0.7s steps(1) infinite;
+}
+
+.gate-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+
+    margin-bottom: 12px;
+}
+
+.gate-det svg {
+    display: block;
+    width: 64px;
+    height: auto;
+}
+
+.gate-say {
+    font: 700 2rem "Silkscreen", monospace;
+    line-height: 1;
+    color: #d6391b;
+
+    animation: gateBlink 0.8s steps(1) infinite;
+}
+
+.gate-lock svg {
+    display: block;
+    width: 40px;
+    height: auto;
+
+    transform-origin: 50% 0;
+    animation: lockWiggle 1.2s steps(1) infinite;
+}
+
+.gate-box h2 {
+    margin: 0 0 8px;
+
+    font: 700 1.05rem "Silkscreen", monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.gate-box p {
+    margin: 0;
+
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.gate-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    margin: 18px 0 14px;
+}
+
+.gate-box .gate-note {
+    color: var(--a-muted);
+    font-size: 0.85rem;
+}
+
+.gate-note a {
+    color: var(--a-navy);
+    font-weight: 600;
+}
+
+
+/* 4. HALAMAN LOGIN / DAFTAR */
+
+.auth-wrap {
+    flex: 1;
+
+    display: grid;
+    place-items: start center;
+
+    padding: 28px 16px 40px;
+}
+
+.auth-card {
+    width: min(420px, 100%);
+    padding: 20px 18px 18px;
+
+    background: var(--a-paper);
+
+    border: 4px solid var(--a-navy);
+    box-shadow: 6px 6px 0 var(--a-navy);
+}
+
+.auth-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 14px;
+}
+
+.auth-avatar svg {
+    display: block;
+    width: 56px;
+    height: auto;
+}
+
+.auth-head h1 {
+    margin: 0;
+
+    font: 700 1.1rem "Silkscreen", monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.auth-head p {
+    margin: 4px 0 0;
+
+    color: var(--a-muted);
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+.auth-card label {
+    display: block;
+    margin: 12px 0 5px;
+
+    font: 0.72rem "Silkscreen", monospace;
+    text-transform: uppercase;
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
+    width: 100%;
+    padding: 11px 12px;
+
+    background: #fff;
+    color: var(--a-navy);
+
+    border: 3px solid var(--a-navy);
+    border-radius: 0;
+
+    font: 1rem "Pixelify Sans", "Courier New", monospace;
+}
+
+.auth-card input:focus {
+    outline: none;
+    box-shadow: 3px 3px 0 var(--a-orange);
+}
+
+.auth-card .btn {
+    margin-top: 18px;
+}
+
+.auth-alt {
+    margin: 16px 0 0;
+
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.auth-alt a {
+    color: var(--a-navy);
+    font-weight: 600;
+}
+
+
+/* 5. KOTAK PESAN KECIL (flash) */
+
+.notice {
+    position: relative;
+
+    margin: 0 0 14px;
+    padding: 10px 12px 10px 42px;
+
+    background: #fff6e3;
+
+    border: 3px solid var(--a-navy);
+    box-shadow: 3px 3px 0 var(--a-navy);
+
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+.notice::before {
+    content: "!";
+
+    position: absolute;
+    left: 8px;
+    top: 8px;
+
+    display: grid;
+    place-items: center;
+
+    width: 22px;
+    height: 22px;
+
+    background: var(--a-yellow);
+    border: 2px solid var(--a-navy);
+
+    font: 700 0.75rem "Silkscreen", monospace;
+}
+
+.notice.error { background: #ffe3df; }
+.notice.error::before { background: #ff6b57; }
+
+.notice.ok { background: #e0f5df; }
+.notice.ok::before { content: "+"; background: #7fd99a; }
+
+
+/* 6. DETAIL BARANG */
+
+.detail {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px 16px 32px;
+}
+
+.d-card {
+    background: var(--a-paper);
+    color: var(--a-navy);
+
+    border: 3px solid var(--a-navy);
+    box-shadow: 5px 5px 0 var(--a-navy);
+}
+
+.d-photo {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
+    overflow: hidden;
+
+    background: #ffe6bd;
+    border-bottom: 3px dashed var(--a-navy);
+}
+
+.d-photo img {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    background: #ffe6bd;
+}
+
+.d-nophoto {
+    padding: 0 16px;
+
+    color: var(--a-muted);
+    text-align: center;
+    line-height: 1.5;
+
+    font: 0.75rem "Silkscreen", monospace;
+    text-transform: uppercase;
+}
+
+.d-body {
+    padding: 16px 16px 18px;
+}
+
+.d-body h1 {
+    margin: 0 0 14px;
+
+    font-size: 1.5rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.d-info {
+    margin: 0 0 16px;
+}
+
+.d-info dt {
+    margin: 0 0 3px;
+
+    color: var(--a-muted);
+    font: 0.68rem "Silkscreen", monospace;
+    text-transform: uppercase;
+}
+
+.d-info dd {
+    margin: 0 0 12px;
+
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.owner {
+    margin-top: 20px;
+    padding: 14px;
+
+    background: var(--a-cream);
+
+    border: 3px dashed var(--a-navy);
+}
+
+.owner h2 {
+    margin: 0 0 8px;
+
+    font: 700 0.85rem "Silkscreen", monospace;
+    text-transform: uppercase;
+}
+
+.owner p {
+    margin: 0 0 12px;
+
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.owner.done {
+    background: #e0f5df;
+    border-style: solid;
+    border-color: var(--a-green);
+}
+
+.owner .owner-ok {
+    color: var(--a-green);
+    font: 700 0.9rem "Silkscreen", monospace;
+    text-transform: uppercase;
+}
+
+
+/* 7. ANIMASI */
+
+@keyframes gatePop {
+    0%   { transform: translateY(24px) scale(0.6); }
+    25%  { transform: translateY(-6px) scale(1.08); }
+    50%  { transform: translateY(0) scale(0.97); }
+    75%  { transform: scale(1.02); }
+    100% { transform: none; }
+}
+
+@keyframes gateBlink {
+    50% { opacity: 0.15; }
+}
+
+@keyframes gateSpark {
+    0%   { transform: translate(0, 0); }
+    50%  { transform: translate(3px, -3px) scale(1.4); }
+}
+
+@keyframes lockWiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-9deg); }
+    75%      { transform: rotate(9deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gate-box,
+    .gate-box::after,
+    .gate-say,
+    .gate-lock svg {
+        animation: none !important;
+    }
+}
