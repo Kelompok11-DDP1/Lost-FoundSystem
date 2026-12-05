@@ -1,0 +1,10 @@
+/* Tambahan khusus ikon kategori di halaman Home.
+   Tempelkan di bagian paling bawah static/css/pages.css.
+   Tidak mengubah layout, kartu, navigasi, atau halaman lain. */
+.home-page .category-card img.item-icon {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
