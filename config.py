@@ -68,3 +68,15 @@ def filter_by_kategori(kategori):
         .execute()
     )
     return respons.data
+
+
+def get_barang_by_id(item_id):
+    """Mengambil satu barang dari tabel items berdasarkan ID."""
+    respons = (
+        supabase.table("items")
+        .select("*")
+        .eq("id", item_id)
+        .limit(1)
+        .execute()
+    )
+    return respons.data[0] if respons.data else None
