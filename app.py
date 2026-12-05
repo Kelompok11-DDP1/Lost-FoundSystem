@@ -2,10 +2,8 @@
 import re
 
 from flask import Flask, render_template, request, redirect, url_for
-
-from config import get_barang, tambah_barang
 from list_page import bp as list_bp
-
+from config import get_barang, tambah_barang, cari_barang, filter_by_kategori
 
 app = Flask(__name__)
 app.register_blueprint(list_bp)
@@ -20,11 +18,6 @@ def buat_link_wa(nomor):
         digit = "62" + digit
 
     return f"https://wa.me/{digit}"
-
-
-@app.route("/")
-def index():
-    return render_template("index.html", barang=get_barang())
 
 
 @app.route("/add", methods=["GET", "POST"])
@@ -44,6 +37,25 @@ def add_item():
         return redirect(url_for("index"))
 
     return render_template("add_item.html")
+
+@app.route("/")
+def index():
+    keyword = request.args.get("search", "").strip()
+
+    if keyword:
+        barang = cari_barang(keyword)
+    else:
+        barang = get_barang()
+
+    return render_template(
+        "index.html",
+        barang=barang,
+        keyword=keyword
+    )
+
+@app.route("/")
+def filter():
+    keyword = request.args.get("search", "").strip()
 
 
 if __name__ == "__main__":

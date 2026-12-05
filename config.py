@@ -32,3 +32,39 @@ def tambah_barang(data, foto):
 
     data["foto_url"] = foto_url
     return supabase.table("items").insert(data).execute().data
+
+def cari_barang(keyword):
+
+    keyword = keyword.strip()
+
+    if not keyword:
+        return get_barang()
+
+    pola = f"%{keyword}%"
+
+    respons = (
+        supabase.table("items")
+        .select("*")
+        .or_(
+            f"nama_barang.ilike.{pola},"
+            f"deskripsi.ilike.{pola}"
+        )
+        .execute()
+    )
+    return respons.data
+
+def filter_by_kategori(kategori):
+    keyword = kategori.strip()
+
+    if not keyword:
+        return get_barang()
+
+    respons = (
+        supabase.table("items")
+        .select("*")
+        .or_(
+            f"kategori.ilike.{kategori}"
+        )
+        .execute()
+    )
+    return respons.data
