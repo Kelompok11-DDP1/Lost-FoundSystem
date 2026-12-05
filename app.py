@@ -4,6 +4,7 @@ import re
 from flask import Flask, render_template, request, redirect, url_for, abort
 from list_page import bp as list_bp
 from config import get_barang, get_barang_by_id, tambah_barang, cari_barang, filter_by_kategori
+from config import get_barang, tambah_barang, cari_barang, filter_by_kategori
 from pixel import DESA
 
 app = Flask(__name__)
