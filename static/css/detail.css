@@ -1,69 +1,95 @@
-/* Styling khusus halaman detail. Tidak mengubah stylesheet Items. */
+
+/* STYLING KHUSUS HALAMAN DETAIL */
 .detail-page {
     padding-bottom: 32px;
 }
+
 .detail-main {
     position: relative;
     z-index: 1;
     width: min(100% - 28px, 760px);
     margin: 24px auto 40px;
 }
+
 .detail-card {
     overflow: hidden;
     background: var(--paper);
     border: var(--border);
     box-shadow: var(--shadow);
 }
+
+/* FOTO DETAIL - TAMPIL UTUH TANPA CROP */
 .detail-photo {
     display: grid;
     place-items: center;
     width: 100%;
+    height: auto;
     min-height: 220px;
-    max-height: 520px;
-    aspect-ratio: 4 / 3;
+    max-height: none;
+    aspect-ratio: auto;
     overflow: hidden;
     background: #ffe6bd;
     border-bottom: 3px dashed var(--navy);
     color: var(--muted);
     text-align: center;
 }
+
+/* Container ketika foto tersedia */
+.detail-photo:has(img) {
+    display: block;
+    min-height: 0;
+}
+
+/* Foto mempertahankan rasio aslinya */
 .detail-photo img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
     object-fit: contain;
+    object-position: center;
 }
+
+/* KONTEN DETAIL */
 .detail-content {
     padding: 20px;
 }
+
 .detail-labels {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
 }
+
 .detail-content h1 {
     margin: 0 0 20px;
     overflow-wrap: anywhere;
     font: 700 1.45rem "Silkscreen", monospace;
     line-height: 1.6;
 }
+
 .detail-field {
     margin: 0 0 16px;
     padding: 12px;
     background: var(--cream);
     border: 2px dashed #b8a987;
 }
+
 .detail-field h2 {
     margin: 0 0 7px;
     color: var(--muted);
     font: 700 .68rem "Silkscreen", monospace;
 }
+
 .detail-field p {
     margin: 0;
     overflow-wrap: anywhere;
     line-height: 1.5;
 }
+
+/* TOMBOL */
 .detail-contact,
 .detail-back {
     display: block;
@@ -79,16 +105,18 @@
     text-align: center;
     font: 700 .68rem "Silkscreen", monospace;
 }
+
 .detail-contact:hover,
 .detail-back:hover {
     background: var(--orange);
 }
+
 .detail-back {
     margin: 22px auto 0;
     background: var(--paper);
 }
 
-/* Fix posisi label dan stempel status di halaman detail */
+/* FIX POSISI LABEL DAN STEMPEL STATUS */
 .detail-page .detail-labels {
     position: static;
     display: flex;
@@ -112,4 +140,34 @@
 
 .detail-page .detail-labels .stamp {
     transform: rotate(-2deg);
+}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 600px) {
+    .detail-main {
+        width: calc(100% - 24px);
+        margin: 16px auto 30px;
+    }
+
+    .detail-photo {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        aspect-ratio: auto;
+    }
+
+    .detail-photo img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+    }
+
+    .detail-content {
+        padding: 15px;
+    }
+
+    .detail-content h1 {
+        font-size: 1.1rem;
+    }
 }
