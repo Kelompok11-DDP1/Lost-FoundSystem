@@ -1,1 +1,78 @@
-<a href="{{ item.kontak }}" target="_blank">Hubungi via WhatsApp</a>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ item.nama_barang }} · Detail Barang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/detail.css') }}">
+</head>
+<body class="detail-page">
+    <header class="top">
+        <a href="{{ url_for('list_page.items') }}" aria-label="Kembali ke daftar barang">&larr;</a>
+        <b>Detail Barang</b>
+    </header>
+
+    <main class="detail-main">
+        <article class="detail-card">
+            <div class="detail-photo">
+                {% if item.foto_url %}
+                    <img src="{{ item.foto_url }}" alt="Foto {{ item.nama_barang }}">
+                {% else %}
+                    <span>Foto belum tersedia</span>
+                {% endif %}
+            </div>
+
+            <div class="detail-content">
+                <div class="detail-labels">
+                    {% set jenis = (item.jenis_laporan or '')|lower %}
+                    <span class="kind {{ 'ditemukan' if 'ditemukan' in jenis else 'hilang' }}">
+                        {{ 'Ditemukan' if 'ditemukan' in jenis else 'Hilang' }}
+                    </span>
+                    <span class="stamp {{ 'ok' if item.status else 'wait' }}">
+                        {% if item.status %}
+                            Sudah aman
+                        {% elif 'ditemukan' in jenis %}
+                            Belum diambil
+                        {% else %}
+                            Belum ketemu
+                        {% endif %}
+                    </span>
+                </div>
+
+                <h1>{{ item.nama_barang }}</h1>
+
+                <section class="detail-field">
+                    <h2>Deskripsi</h2>
+                    <p>{{ item.deskripsi or 'Tidak ada deskripsi.' }}</p>
+                </section>
+
+                <section class="detail-field">
+                    <h2>Lokasi</h2>
+                    <p>{{ item.lokasi or 'Lokasi tidak dicantumkan.' }}</p>
+                </section>
+
+                {% if item.kategori %}
+                <section class="detail-field">
+                    <h2>Kategori</h2>
+                    <p>{{ item.kategori }}</p>
+                </section>
+                {% endif %}
+
+                {% if item.kontak %}
+                <a class="detail-contact" href="{{ item.kontak }}" target="_blank" rel="noopener noreferrer">
+                    Hubungi via WhatsApp
+                </a>
+                {% endif %}
+            </div>
+        </article>
+
+        <a class="detail-back" href="{{ url_for('list_page.items') }}">Kembali ke Items</a>
+    </main>
+
+    {{ desa|safe }}
+</body>
+</html>
