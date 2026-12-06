@@ -38,7 +38,7 @@
                 <div class="detail-labels">
                     {% set jenis = (item.jenis_laporan or '')|lower %}
                     <span class="kind {{ 'ditemukan' if 'ditemukan' in jenis else 'hilang' }}">
-                        {{ 'Ditemukan' if 'ditemukan' in jenis else 'Hilang' }}
+                        {{ 'Siapakah pemilik barang ini?' if 'ditemukan' in jenis else 'Adakah yang menemukan barang ini?' }}
                     </span>
                     <span class="stamp {{ 'ok' if item.status else 'wait' }}">
                         {% if item.status %}
