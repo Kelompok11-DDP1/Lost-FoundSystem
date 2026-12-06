@@ -26,7 +26,15 @@ KATEGORI = {
 def tebak_kategori(item):
     """Menentukan kategori barang."""
 
-    kategori = item.get("kategori")
+    kategori = (item.get("kategori") or "").strip().lower()
+
+    # Samakan variasi penulisan kategori dengan nilai standar.
+    alias = {
+        "botol minum": "botol",
+        "kartu identitas": "kartu",
+        "electronics": "elektronik",
+    }
+    kategori = alias.get(kategori, kategori)
 
     if kategori in KATEGORI:
         return kategori
