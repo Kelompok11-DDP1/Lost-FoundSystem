@@ -12,8 +12,8 @@ load_dotenv()
 from auth import bp as auth_bp, login_required, user_sekarang
 from config import get_barang, tambah_barang, cari_barang
 from db import ambil_barang, ubah_status
-from list_page import bp as list_bp, normalisasi_jenis
-from pixel import AVATAR, DESA
+from list_page import bp as list_bp, normalisasi_jenis, tebak_kategori
+from pixel import AVATAR, DESA, icon as pixel_icon
 
 app = Flask(__name__)
 
@@ -36,7 +36,7 @@ app.register_blueprint(auth_bp)
 @app.context_processor
 def data_semua_halaman():
     """Variabel yang otomatis tersedia di semua template."""
-    return {"user": user_sekarang(), "avatar": AVATAR, "desa": DESA}
+    return {"user": user_sekarang(), "avatar": AVATAR, "desa": DESA, "pixel_icon": pixel_icon, "tebak_kategori": tebak_kategori}
 
 
 def buat_link_wa(nomor):

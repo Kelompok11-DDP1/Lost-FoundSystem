@@ -33,13 +33,15 @@
                             <a class="card" href="/item/{{ item.id }}" data-need-login>
                                 <span class="hole"></span>
                                 <div class="photo">
+                                    <span class="icwrap">{{ pixel_icon(tebak_kategori(item))|safe }}</span>
+
                                     {% if item.foto_url %}
-                                        <img src="{{ item.foto_url }}" alt="{{ item.nama_barang }}" loading="lazy">
-                                    {% else %}
-                                        <div class="no-photo">{{ item.nama_barang }}</div>
+
+                                        <img src="{{ item.foto_url }}" alt="{{ item.nama_barang }}" loading="lazy" onerror="this.remove()">
+
                                     {% endif %}
                                     <span class="kind {{ 'hilang' if 'hilang' in (item.jenis_laporan or '') else 'ditemukan' }}">
-                                         {{ 'barang aku hilang :(' if 'hilang' in (item.jenis_laporan or '') else 'aku nemu barang ini!' }}
+                                         {{ 'Hi, adakah yang menemukan barang ini?' if 'hilang' in (item.jenis_laporan or '') else 'Hi, siapakah pemilik barang ini?' }}
                                     </span>
                                     <span class="stamp {{ 'ok' if item.status else 'wait' }}">
                                         {{ 'Sudah aman' if item.status else ('Belum ketemu' if 'hilang' in (item.jenis_laporan or '') else 'Belum diambil') }}
@@ -71,32 +73,32 @@
 
             <div class="category-grid">
 
-                <a href="/?search=sepatu" class="category-card">
+                <a href="{{ url_for('list_page.items', category='sepatu') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/sepatu.png') }}" alt="Sepatu">
                     <span>SEPATU</span>
                 </a>
 
-                <a href="/?search=botol" class="category-card">
+                <a href="{{ url_for('list_page.items', category='botol') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/botol.png') }}" alt="Botol minum">
                     <span>BOTOL</span>
                 </a>
 
-                <a href="/?search=kartu" class="category-card">
+                <a href="{{ url_for('list_page.items', category='kartu') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/kartu.png') }}" alt="Kartu identitas">
                     <span>KARTU</span>
                 </a>
 
-                <a href="/?search=electronics" class="category-card">
+                <a href="{{ url_for('list_page.items', category='elektronik') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/elektronik.png') }}" alt="Elektronik">
                     <span>ELECTRONICS</span>
                 </a>
 
-                <a href="/?search=pakaian" class="category-card">
+                <a href="{{ url_for('list_page.items', category='pakaian') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/pakaian.png') }}" alt="Pakaian">
                     <span>PAKAIAN</span>
                 </a>
 
-                <a href="/?search=lainnya" class="category-card">
+                <a href="{{ url_for('list_page.items', category='lainnya') }}" class="category-card">
                     <img class="item-icon" src="{{ url_for('static', filename='images/categories/lainnya.png') }}" alt="Lainnya">
                     <span>LAINNYA</span>
                 </a>
