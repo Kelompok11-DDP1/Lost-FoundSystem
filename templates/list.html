@@ -66,14 +66,14 @@
             class="{{ 'on' if tipe == 'hilang' else '' }}"
             href="{{ url_for('list_page.items', category=category, tipe='hilang') }}"
         >
-            Hilang
+            Adakah yang menemukan barang ini?
         </a>
 
         <a
             class="{{ 'on' if tipe == 'ditemukan' else '' }}"
             href="{{ url_for('list_page.items', category=category, tipe='ditemukan') }}"
         >
-            Ditemukan
+            siapakah pemilik barang ini?
         </a>
 
     </nav>
