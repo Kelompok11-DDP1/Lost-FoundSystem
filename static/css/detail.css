@@ -136,6 +136,7 @@
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
+    border-left: 2px solid #232947;
 }
 
 .detail-page .detail-labels .stamp {
