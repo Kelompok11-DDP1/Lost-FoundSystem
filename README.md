@@ -39,7 +39,7 @@ antara lain:
 
 1. Clone repository
    ```bash
-   git clone <url-repository>
+   git clone <https://github.com/Kelompok11-DDP1/Lost-FoundSystem>
    cd Lost-FoundSystem
    ```
 2. Buat dan aktifkan virtual environment
